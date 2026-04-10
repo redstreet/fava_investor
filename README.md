@@ -1,3 +1,35 @@
+
+<div align="right">
+  <details>
+    <summary >🌐 Language</summary>
+    <div>
+      <div align="center">
+        <a href="https://openaitx.github.io/view.html?user=redstreet&project=fava_investor&lang=en">English</a>
+        | <a href="https://openaitx.github.io/view.html?user=redstreet&project=fava_investor&lang=zh-CN">简体中文</a>
+        | <a href="https://openaitx.github.io/view.html?user=redstreet&project=fava_investor&lang=zh-TW">繁體中文</a>
+        | <a href="https://openaitx.github.io/view.html?user=redstreet&project=fava_investor&lang=ja">日本語</a>
+        | <a href="https://openaitx.github.io/view.html?user=redstreet&project=fava_investor&lang=ko">한국어</a>
+        | <a href="https://openaitx.github.io/view.html?user=redstreet&project=fava_investor&lang=hi">हिन्दी</a>
+        | <a href="https://openaitx.github.io/view.html?user=redstreet&project=fava_investor&lang=th">ไทย</a>
+        | <a href="https://openaitx.github.io/view.html?user=redstreet&project=fava_investor&lang=fr">Français</a>
+        | <a href="https://openaitx.github.io/view.html?user=redstreet&project=fava_investor&lang=de">Deutsch</a>
+        | <a href="https://openaitx.github.io/view.html?user=redstreet&project=fava_investor&lang=es">Español</a>
+        | <a href="https://openaitx.github.io/view.html?user=redstreet&project=fava_investor&lang=it">Italiano</a>
+        | <a href="https://openaitx.github.io/view.html?user=redstreet&project=fava_investor&lang=ru">Русский</a>
+        | <a href="https://openaitx.github.io/view.html?user=redstreet&project=fava_investor&lang=pt">Português</a>
+        | <a href="https://openaitx.github.io/view.html?user=redstreet&project=fava_investor&lang=nl">Nederlands</a>
+        | <a href="https://openaitx.github.io/view.html?user=redstreet&project=fava_investor&lang=pl">Polski</a>
+        | <a href="https://openaitx.github.io/view.html?user=redstreet&project=fava_investor&lang=ar">العربية</a>
+        | <a href="https://openaitx.github.io/view.html?user=redstreet&project=fava_investor&lang=fa">فارسی</a>
+        | <a href="https://openaitx.github.io/view.html?user=redstreet&project=fava_investor&lang=tr">Türkçe</a>
+        | <a href="https://openaitx.github.io/view.html?user=redstreet&project=fava_investor&lang=vi">Tiếng Việt</a>
+        | <a href="https://openaitx.github.io/view.html?user=redstreet&project=fava_investor&lang=id">Bahasa Indonesia</a>
+        | <a href="https://openaitx.github.io/view.html?user=redstreet&project=fava_investor&lang=as">অসমীয়া</
+      </div>
+    </div>
+  </details>
+</div>
+
 # Fava Investor
 
 Fava Investor aims to be a comprehensive set of reports, analyses, and tools for
