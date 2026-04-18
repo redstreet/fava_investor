@@ -219,6 +219,98 @@ class TestScriptCheck(ClickTestCase):
         self.assertLines(expected_output, result.stdout)
 
     @test_utils.docfile
+    def test_offsetting_lots_skipped(self, filename):
+        """
+        option "operating_currency" "USD"
+        option "booking_method" "NONE"
+
+        2010-01-01 open Assets:Investments:Brokerage
+        2010-01-01 open Assets:Bank
+
+        2010-01-01 commodity REAL
+         asset_allocation_bond: 100
+
+        2010-01-01 commodity PHANTOM
+         asset_allocation_equity: 100
+
+        ; A normal holding to anchor the percentage math.
+        2011-03-02 * "Buy REAL"
+         Assets:Investments:Brokerage 1 REAL {100 USD}
+         Assets:Bank
+
+        ; PHANTOM gets two offsetting lots at different cost bases with
+        ; net zero units. This pattern arises from basis-adjustment tricks
+        ; where the reducing leg does not match the existing lot (e.g. via
+        ; a custom directive that rewrites cost-specs, or when sales consume
+        ; the original lot before the adjustment posts).
+        2011-03-02 * "Buy PHANTOM at higher cost"
+         Assets:Investments:Brokerage 100 PHANTOM {2 USD}
+         Assets:Bank
+
+        2011-03-02 * "Reduce PHANTOM at lower cost (unmatched lot)"
+         Assets:Investments:Brokerage -100 PHANTOM {1 USD}
+         Assets:Bank
+
+        2011-03-02 price REAL 100 USD
+        2011-03-02 price PHANTOM 5 USD
+        2010-01-01 custom "fava-extension" "fava_investor" "{
+          'asset_alloc_by_class' : {
+              'accounts_patterns': ['Assets:Investments'],
+          }
+        }"
+        """
+        # Net PHANTOM units are zero; allocation must report only REAL
+        # at 100% bond, not the +100 PHANTOM lot's 500 USD market value.
+        result = self.run_with_args(assetalloc_class.assetalloc_class, filename)
+        expected_output = """
+        asset_type      amount    percentage
+        ------------  --------  ------------
+        Total              100        100.0%
+         bond              100        100.0%
+        """
+        self.assertLines(expected_output, result.stdout)
+
+    @test_utils.docfile
+    def test_partial_offset_nets_correctly(self, filename):
+        """
+        option "operating_currency" "USD"
+        option "booking_method" "NONE"
+
+        2010-01-01 open Assets:Investments:Brokerage
+        2010-01-01 open Assets:Bank
+
+        2010-01-01 commodity PARTIAL
+         asset_allocation_equity: 100
+
+        ; Net 70 units: +100 at cost 2 USD paired with -30 at cost 1 USD.
+        ; Old bucketize skipped only the -30 leg and valued the +100 at
+        ; full market price, overstating by 30 units' worth. The correct
+        ; allocation is net 70 units * market price = 700 USD.
+        2011-03-02 * "Buy 100 PARTIAL"
+         Assets:Investments:Brokerage 100 PARTIAL {2 USD}
+         Assets:Bank
+
+        2011-03-02 * "Reduce 30 PARTIAL at unmatched cost"
+         Assets:Investments:Brokerage -30 PARTIAL {1 USD}
+         Assets:Bank
+
+        2011-03-02 price PARTIAL 10 USD
+        2010-01-01 custom "fava-extension" "fava_investor" "{
+          'asset_alloc_by_class' : {
+              'accounts_patterns': ['Assets:Investments'],
+          }
+        }"
+        """
+        result = self.run_with_args(assetalloc_class.assetalloc_class, filename)
+        expected_output = """
+        asset_type      amount    percentage
+        ------------  --------  ------------
+        Total              700        100.0%
+         equity            700        100.0%
+        """
+        self.assertLines(expected_output, result.stdout)
+
+    @test_utils.docfile
     def test_multicurrency(self, filename):
         """
         option "operating_currency" "USD"
