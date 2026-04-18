@@ -10,6 +10,7 @@ from beancount.core import convert
 from beancount.core import inventory
 from beancount.core import position
 from beancount.core import realization
+from beancount.core.amount import Amount
 from beancount.core.number import Decimal
 
 import os
@@ -96,27 +97,54 @@ def bucketize(vbalance, accapi):
 
     # Main part: put each commodity's value into asset buckets
     asset_buckets = collections.defaultdict(int)
+
+    # Aggregate positions to net units per commodity before conversion.
+    # Allocation only cares about the market value of the real holding,
+    # not the lot-level cost breakdown. Iterating lots directly causes
+    # two distinct bugs: a full offset (+N @ a paired with -N @ b) skips
+    # only the negative leg and keeps the positive leg at full market
+    # value; a partial offset (+N @ a paired with -M @ b where M < N)
+    # keeps +N at market value instead of +(N-M). Netting first fixes
+    # both cases and preserves the existing short-position warning for
+    # commodities whose net is genuinely negative.
+    net_units_per_commodity = collections.defaultdict(Decimal)
+    cost_per_commodity = {}
     for pos in vbalance.get_positions():
-        if pos.units.number < 0:
-            print("Warning: skipping negative balance:", pos)
+        commodity = pos.units.currency
+        net_units_per_commodity[commodity] += pos.units.number
+        # Keep a representative cost for downstream conversion. Any lot
+        # works: convert_position uses it only for cost-basis fallback;
+        # market-price conversion goes through pos.units.
+        if commodity not in cost_per_commodity:
+            cost_per_commodity[commodity] = pos.cost
+
+    for commodity, net_units in net_units_per_commodity.items():
+        if net_units == 0:
+            # Offsetting lots; real holding is zero. Skip silently.
+            continue
+        net_pos = position.Position(
+            Amount(net_units, commodity),
+            cost_per_commodity[commodity],
+        )
+        if net_units < 0:
+            print("Warning: skipping negative balance:", net_pos)
             continue
 
         # what we want is the conversion to be done on the end date, or on a date
         # closest to it, either earlier or later. convert_position does this via bisect
-        amount = accapi.convert_position(pos, base_currency, f_price_map, date=end_date)
-        if amount.currency == pos.units.currency and amount.currency != base_currency:
+        amount = accapi.convert_position(net_pos, base_currency, f_price_map, date=end_date)
+        if amount.currency == commodity and amount.currency != base_currency:
             # Ideally, we would automatically figure out the currency to hop via, based on the cost
             # currency of the position. However, with vbalance, cost currency info is not
             # available. Hence, we hop via any available operating currency specified by the user.
             # This is for supporting multi-currency portfolios
-            amount = convert.convert_amount(pos.units, base_currency, b_price_map,
+            amount = convert.convert_amount(net_pos.units, base_currency, b_price_map,
                                             via=operating_currencies, date=end_date)
             if amount.currency != base_currency:
                 sys.stderr.write("Error: unable to convert {} to base currency {}"
-                                 " (Missing price directive?)\n".format(pos, base_currency))
+                                 " (Missing price directive?)\n".format(net_pos, base_currency))
                 sys.exit(1)
 
-        commodity = pos.units.currency
         metas = {} if commodities.get(commodity) is None else commodities[commodity].meta
         unallocated = Decimal('100')
         for meta_key, meta_value in metas.items():
