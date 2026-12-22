@@ -37,8 +37,7 @@ def query_table(types, rows, filter_empty=None, footer=None):
 class Investor(FavaExtensionBase):  # pragma: no cover
     report_title = "Investor"
 
-    def query_table(self, *table):
-        return query_table(*table)
+    query_table = staticmethod(query_table)
 
     # AssetAllocClass
     # -----------------------------------------------------------------------------------------------------------
