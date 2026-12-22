@@ -60,9 +60,9 @@ def asset_allocation(nodes, accapi, include_children):
 
     date = accapi.end_date()
     operating_currency = accapi.get_operating_currencies()[0]
-    acct_type = ("account", str(str))
-    bal_type = ("balance", str(Decimal))
-    alloc_type = ("allocation %", str(Decimal))
+    acct_type = ("account", str)
+    bal_type = ("balance", Decimal)
+    alloc_type = ("allocation %", Decimal)
     rtypes = [acct_type, bal_type, alloc_type]
 
     rrows = []

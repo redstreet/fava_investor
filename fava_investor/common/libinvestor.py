@@ -40,7 +40,7 @@ def val(inv):
         if pos is not None:
             return pos.units.number
     if inv.is_empty():
-        return 0
+        return decimal.Decimal(0)
     return None
 
 

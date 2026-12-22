@@ -8,8 +8,7 @@ from beancount.core import display_context
 import click
 import os
 import sys
-import tabulate
-tabulate.PRESERVE_WHITESPACE = True
+from fava_investor.common.clicommon import format_table
 
 
 sys.path.append(os.path.join(os.path.dirname(__file__), '..', '..', 'common'))
@@ -29,10 +28,10 @@ def formatted_tree(root):
         rows.append((' ' * level + n.name, '{:,.0f}'.format(n.balance_children),
                      '{:.1f}%'.format(n.percentage_children)))
 
-    return tabulate.tabulate(rows,
-                             headers=['asset_type', 'amount', 'percentage'],
-                             colalign=('left', 'decimal', 'right'),
-                             tablefmt='simple')
+    return format_table(rows,
+                        headers=['asset_type', 'amount', 'percentage'],
+                        colalign=('left', 'decimal', 'right'),
+                        tablefmt='simple')
 
 
 @click.command()

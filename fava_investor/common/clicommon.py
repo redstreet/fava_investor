@@ -3,8 +3,16 @@
 
 import click
 import csv
+import inspect
 import tabulate
 tabulate.PRESERVE_WHITESPACE = True
+
+
+def format_table(rrows, **kwargs):
+    """Format rows as a plain text table, keeping leading spaces"""
+    if 'preserve_whitespace' in inspect.signature(tabulate.tabulate).parameters:
+        kwargs['preserve_whitespace'] = True
+    return tabulate.tabulate(rrows, **kwargs)
 
 
 def pretty_print_table(title, rtypes, rrows, footer=None, **kwargs):
@@ -16,13 +24,13 @@ def pretty_print_table(title, rtypes, rrows, footer=None, **kwargs):
         headers = [i[0] for i in rtypes]
         options = {'tablefmt': 'simple'}
         options.update(kwargs)
-        return click.style(title_out + tabulate.tabulate(rrows, headers=headers, **options) + '\n\n')
+        return click.style(title_out + format_table(rrows, headers=headers, **options) + '\n\n')
     else:
         return click.style(title_out + '(empty table)' + '\n\n')
 
 
 def pretty_print_table_bare(rrows):
-    print(tabulate.tabulate(rrows, tablefmt='simple'))
+    print(format_table(rrows, tablefmt='simple'))
 
 
 def write_table_csv(filename, table):

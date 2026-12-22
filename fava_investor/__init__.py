@@ -1,5 +1,6 @@
 """Fava Investor: Investing related reports and tools for Beancount/Fava"""
 
+from fava.core.query import COLUMNS, ObjectColumn, QueryResultTable, StrColumn
 from fava.ext import FavaExtensionBase
 
 from .modules.tlh import libtlh
@@ -11,8 +12,29 @@ from .modules.minimizegains import libminimizegains
 from .common.favainvestorapi import FavaInvestorAPI
 
 
+def query_table(types, rows, filter_empty=None, footer=None):
+    """Convert a (types, rows[, filter_empty, footer]) table for Fava's query-table, footer as last row."""
+
+    columns = [COLUMNS.get(t, ObjectColumn)(name) for name, t in types]
+
+    def cell(column, value):
+        if value == '' and not isinstance(column, StrColumn):
+            return None
+        return column.serialise(value)
+
+    def values(row):
+        return [row.get(name, '') if isinstance(row, dict) else getattr(row, name) for name, _ in types]
+
+    table_rows = [tuple(cell(c, v) for c, v in zip(columns, values(row))) for row in rows]
+    if footer and any(v != '' for _, v in footer):
+        table_rows.append(tuple(cell(c, v) for c, (_, v) in zip(columns, footer)))
+    return QueryResultTable(columns, table_rows)
+
+
 class Investor(FavaExtensionBase):  # pragma: no cover
     report_title = "Investor"
+
+    query_table = staticmethod(query_table)
 
     # AssetAllocClass
     # -----------------------------------------------------------------------------------------------------------
