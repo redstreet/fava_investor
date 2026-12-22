@@ -1,5 +1,3 @@
-{% import "_query_table.html" as querytable with context %}
-
 {% set module = request.args.get('module') %}
 <div class="headerline">
   {% for key, label in [('aa_class', _('Asset Allocation Classes')),
@@ -22,6 +20,14 @@ module.
 {% endif %}
 
 <!-- -------------------------------------------------------------------------------- -->
+{% macro query_table(table, empty_msg=None) -%}
+{% if empty_msg %}
+  <pre><code>{{ empty_msg }}</code></pre>
+{% elif table[0] %}
+  <svelte-component type="query-table"><script type="application/json">{{ extension.query_table(*table)|tojson }}</script></svelte-component>
+{% endif %}
+{%- endmacro %}
+
 {% macro table_list_renderer(title, tables) -%}
 <h2>{{ title }}</h2>
 {% if tables|length == 0 %}
@@ -29,7 +35,7 @@ module.
 {% endif %}
 {% for table in tables %}
   <h2>{{table[0]}}</h2>
-  {{ querytable.querytable(ledger, None, *table[1]) }}
+  {{ query_table(table[1]) }}
 {% endfor %}
 {% endmacro %}
 <!-- -------------------------------------------------------------------------------- -->
@@ -79,14 +85,14 @@ module.
     </div>
     <div class="column">
       <h3 style="text-align:left">Losses by Commodity</h3>
-      {{ querytable.querytable(ledger, None, *harvests[3]) }}
+      {{ query_table(harvests[3]) }}
       <br />
     </div>
   </div>
 
 
   <h3>Candidates for tax loss harvesting</h3>
-  {{ querytable.querytable(ledger, None, *harvests[0]) }}
+  {{ query_table(harvests[0]) }}
 
   <br />
 
@@ -100,7 +106,7 @@ module.
   {% if harvests[2][0]|length == 0 %}
     {% set table_empty_msg = 'No purchases of the candidates above found within the last 30 days!' %}
   {% endif %}
-  {{ querytable.querytable(ledger, table_empty_msg, *harvests[2]) }}
+  {{ query_table(harvests[2], table_empty_msg) }}
   <br />
 
   <h3>What not to buy</h3>
@@ -112,7 +118,7 @@ module.
   {% if lossy_sales[1]|length == 0 %}
     {% set table_empty_msg = 'No sales with losses found in the last 30 days!' %}
   {% endif %}
-  {{ querytable.querytable(ledger, table_empty_msg, *lossy_sales) }}
+  {{ query_table(lossy_sales, table_empty_msg) }}
 
   <br>
   <i>None of the above is meant to be financial, legal, tax, or other advice.</i>
