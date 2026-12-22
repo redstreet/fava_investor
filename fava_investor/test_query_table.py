@@ -22,8 +22,8 @@ def test_columns_and_cells_by_type():
     assert table.rows == [('Assets:Brokerage', Decimal('3'), datetime.date(2026, 2, 6), {'EUR': Decimal('1669.41')})]
 
 
-def test_dict_rows_with_type_names():
-    types = [('account', str(str)), ('balance', str(Decimal))]
+def test_dict_rows():
+    types = [('account', str), ('balance', Decimal)]
     rows = [{'account': 'Assets:Brokerage', 'balance': Decimal('100')}]
 
     table = query_table(types, rows)

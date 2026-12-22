@@ -12,13 +12,10 @@ from .modules.minimizegains import libminimizegains
 from .common.favainvestorapi import FavaInvestorAPI
 
 
-COLUMNS_BY_TYPE_NAME = {str(t): c for t, c in COLUMNS.items()}
-
-
 def query_table(types, rows, filter_empty=None, footer=None):
     """Convert a (types, rows[, filter_empty, footer]) table for Fava's query-table, footer as last row."""
 
-    columns = [COLUMNS_BY_TYPE_NAME.get(str(t), ObjectColumn)(name) for name, t in types]
+    columns = [COLUMNS.get(t, ObjectColumn)(name) for name, t in types]
 
     def cell(column, value):
         if isinstance(value, str) and value == '' and not isinstance(column, StrColumn):
