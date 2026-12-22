@@ -18,7 +18,7 @@ def query_table(types, rows, filter_empty=None, footer=None):
     columns = [COLUMNS.get(t, ObjectColumn)(name) for name, t in types]
 
     def cell(column, value):
-        if isinstance(value, str) and value == '' and not isinstance(column, StrColumn):
+        if value == '' and not isinstance(column, StrColumn):
             return None
         return column.serialise(value)
 
